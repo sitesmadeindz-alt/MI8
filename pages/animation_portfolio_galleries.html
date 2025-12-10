@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>S.M.I.D Portfolio Galleries - S.M.I.D</title>
+    <meta name="description" content="Explore our comprehensive 3D animation portfolio featuring Character Animation, Motion Graphics, Architectural Visualization, Product Demos, and Experimental Art in immersive gallery environments." />
+    <link rel="stylesheet" href="../css/main.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        .gallery-environment {
+            position: relative;
+            height: 400px;
+            overflow: hidden;
+            border-radius: 1rem;
+            background: linear-gradient(135deg, #0A0A0F 0%, #1E1B3C 50%, #0F0E1E 100%);
+        }
+        
+        .project-thumbnail-3d {
+            perspective: 1000px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+        
+        .project-thumbnail-3d:hover {
+            transform: translateY(-10px) scale(1.02);
+        }
+        
+        .thumbnail-inner {
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            border-radius: 1rem;
+            overflow: hidden;
+        }
+        
+        .project-thumbnail-3d:hover .thumbnail-inner {
+            transform: rotateY(5deg) rotateX(5deg);
+        }
+        
+        .filter-pill {
+            background: rgba(255, 107, 157, 0.1);
+            border: 1px solid rgba(255, 107, 157, 0.3);
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+        
+        .filter-pill.active {
+            background: rgba(255, 107, 157, 0.2);
+            border-color: #FF6B9D;
+            color: #FF6B9D;
+        }
+        
+        .filter-pill:hover {
+            background: rgba(255, 107, 157, 0.15);
+            transform: translateY(-2px);
+        }
+        
+        .category-selector {
+            position: relative;
+            overflow: hidden;
+            border-radius: 1rem;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .category-selector:hover {
+            transform: scale(1.05);
+            box-shadow: 0 20px 40px rgba(255, 107, 157, 0.2);
+        }
+        
+        .category-selector.active {
+            border: 2px solid #FF6B9D;
+            box-shadow: 0 10px 30px rgba(255, 107, 157, 0.3);
+        }
+        
+        .floating-nav-sphere {
+            position: fixed;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: rgba(255, 107, 157, 0.2);
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 107, 157, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 50;
+        }
+        
+        .floating-nav-sphere:hover {
+            transform: scale(1.1);
+            background: rgba(255, 107, 157, 0.3);
+            box-shadow: 0 10px 30px rgba(255, 107, 157, 0.4);
+        }
+        
+        .project-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, transparent 60%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .project-thumbnail-3d:hover .project-overlay {
+            opacity: 1;
+        }
+        
+        .favorites-heart {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            width: 40px;
+            height: 40px;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 10;
+        }
+        
+        .favorites-heart:hover {
+            background: rgba(255, 107, 157, 0.8);
+            transform: scale(1.1);
+        }
+        
+        .favorites-heart.active {
+            background: #FF6B9D;
+        }
+        
+        .project-stats {
+            position: absolute;
+            bottom: 1rem;
+            left: 1rem;
+            right: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+        }
+        
+        .project-thumbnail-3d:hover .project-stats {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .recommendation-engine {
+            background: linear-gradient(135deg, rgba(255, 107, 157, 0.1) 0%, rgba(127, 111, 183, 0.1) 100%);
+            border: 1px solid rgba(255, 107, 157, 0.2);
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+            border-radius: 1rem;
+        }
+        
+        @media (max-width: 768px) {
+            .floating-nav-sphere {
+                width: 50px;
+                height: 50px;
+            }
+            
+            .gallery-environment {
+                height: 250px;
+            }
+        }
+    </style>
+<script type="module" src="https://static.rocket.new/rocket-web.js?_cfg=https%3A%2F%2F3dmotion1638back.builtwithrocket.new&_be=https%3A%2F%2Fapplication.rocket.new&_v=0.1.8"></script>
+</head>
+<body class="bg-primary text-white overflow-x-hidden">
+    <!-- Floating Navigation Spheres -->
+    <div class="floating-nav-sphere" style="top: 20%; right: 20px;" onclick="location.href='immersive_3d_homepage.html'">
+        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+        </svg>
+    </div>
+    
+    <div class="floating-nav-sphere" style="top: 35%; right: 20px;" onclick="location.href='studio_story_team.html'">
+        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+        </svg>
+    </div>
+    
+    <div class="floating-nav-sphere" style="bottom: 35%; right: 20px;" onclick="location.href='interactive_experience_lab.html'">
+        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+        </svg>
+    </div>
+
+    <!-- Header Section -->
+    <header class="section-padding bg-gradient-to-b from-primary to-secondary-900">
+        <div class="container-max">
+            <!-- Navigation -->
+            <nav class="flex items-center justify-between mb-16">
+                <div class="flex items-center">
+                    <svg class="w-10 h-10 text-accent mr-3" viewBox="0 0 40 40" fill="currentColor">
+                        <path d="M20 5 L35 15 L35 25 L20 35 L5 25 L5 15 Z" stroke="currentColor" stroke-width="2" fill="none"/>
+                        <circle cx="20" cy="20" r="5" fill="currentColor"/>
+                    </svg>
+                    <span class="font-inter font-bold text-2xl text-white">S.M.I.D</span>
+                </div>
+                
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="immersive_3d_homepage.html" class="text-secondary-200 hover:text-accent transition-colors">Home</a>
+                    <a href="animation_portfolio_galleries.html" class="text-accent font-semibold">Portfolio</a>
+                </div>
+<button class="btn-primary" onclick="window.location.href='mailto:ahmedbardad440@gmail.com'">
+    Start Project
+</button>
+            </nav>
+            
+            <!-- Hero Content -->
+            <div class="text-center max-w-4xl mx-auto">
+                <h1 class="font-inter font-bold text-5xl md:text-7xl mb-6">
+                    <span class="text-gradient">S.M.I.D</span>
+                    <span class="block">Portfolio Galleries</span>
+                </h1>
+                <p class="text-xl md:text-2xl text-secondary-200 mb-8 max-w-3xl mx-auto">
+                   Explore our comprehensive range and what services we can offer you.
+                </p>
+            </div>
+        </div>
+    </header>
+
+    <!-- Category Selection Section -->
+    <section class="section-padding bg-secondary-900">
+        <div class="container-max">
+            <div class="text-center mb-12">
+                <h2 class="font-inter font-bold text-3xl md:text-4xl mb-4 text-white">
+                    Choose the right service for your business
+                </h2>
+                <p class="text-lg text-secondary-200 max-w-2xl mx-auto">
+                    
+                </p>
+            </div>
+            
+            <!-- Category Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
+                <!-- Frontend Development -->
+                <div class="category-selector active bg-secondary-800" onclick="showCategory('frontend'); window.location.href='mailto:ahmedbardad440@gmail.com'">
+                    <div class="gallery-environment relative">
+                        <img src="https://images.unsplash.com/photo-1547658719-da2b51169166?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&h=400" alt="Frontend Development" class="absolute inset-0 w-full h-full object-cover rounded-lg opacity-80">
+                        <div class="absolute inset-0 bg-gradient-to-t from-secondary-900 via-transparent to-transparent opacity-60"></div>
+                        <div class="absolute bottom-6 left-6 right-6">
+                            <h3 class="font-inter font-bold text-2xl text-white mb-2">Frontend Development</h3>
+                            <p class="text-secondary-200 text-sm">Modern, responsive web interfaces with cutting-edge technologies</p>
+                            <div class="flex items-center mt-3 space-x-2">
+                                <span class="bg-accent px-3 py-1 rounded-full text-sm font-semibold text-white">React</span>
+                                <span class="bg-accent px-3 py-1 rounded-full text-sm font-semibold text-white">Vue</span>
+                                <span class="bg-accent px-3 py-1 rounded-full text-sm font-semibold text-white">Angular</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Backend Development -->
+                <div class="category-selector bg-secondary-800" onclick="showCategory('backend'); window.location.href='ai_voice_agent_terms.html'">
+                    <div class="gallery-environment relative">
+                        <img src="https://images.unsplash.com/photo-1485827404703-89b55fcc595e?auto=format&fit=crop&w=1470&q=80" alt="AI Voice Agent Receptionist" class="absolute inset-0 w-full h-full object-cover rounded-lg opacity-80">
+                        <div class="absolute inset-0 bg-gradient-to-t from-secondary-900 via-transparent to-transparent opacity-60"></div>
+                        <div class="absolute bottom-6 left-6 right-6">
+                            <h3 class="font-inter font-bold text-2xl text-white mb-2">Build Your Ai Voice Agent Receptionist</h3>
+                            <p class="text-secondary-200 text-sm">These voice agents can:
+
+    Answer calls 24/7 and handle common customer questions automatically
+
+    Schedule appointments or take messages instantly
+
+    Reduce missed calls and improve customer satisfaction
+
+    Free up your team to focus on higher-value tasks
+</p>
+                            <div class="flex items-center mt-3 space-x-2">
+                                <span class="bg-accent px-3 py-1 rounded-full text-sm font-semibold text-white">ElevenLabs</span>
+                                <span class="bg-accent px-3 py-1 rounded-full text-sm font-semibold text-white">N8N</span>
+                                <span class="bg-accent px-3 py-1 rounded-full text-sm font-semibold text-white">...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Similar Projects Recommendation Engine -->
+    <section class="section-padding bg-secondary-900">
+        <div class="container-max">
+            <div class="recommendation-engine p-8 rounded-2xl">
+                <div class="text-center mb-8">
+                    <h2 class="font-inter font-bold text-3xl text-white mb-4">
+                        Discover Similar Projects
+                    </h2>
+                    <p class="text-secondary-200 max-w-2xl mx-auto">
+                        Our AI-powered recommendation engine suggests related work based on style, technique, and industry focus
+                    </p>
+                </div>
+                
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+    <!-- 3D Interactive Experiences Card -->
+    <div class="flip-card">
+        <div class="flip-card-inner bg-secondary-800 rounded-xl shadow-lg">
+            <!-- Front -->
+            <div class="flip-card-front">
+                <img src="https://images.unsplash.com/photo-1633356122544-f134324a6cee?q=80&w=1470&auto=format&fit=crop" alt="3D Interactive" class="w-full h-48 object-cover rounded-t-xl">
+                <div class="p-6">
+                    <div class="flex items-center mb-4">
+                        <div class="w-12 h-12 bg-accent rounded-lg flex items-center justify-center mr-4">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2-1-2 1M14 4l-2 1M14 4v2.5M10 4v2.5M8 7l-2-1M8 7l-2 1M8 7v2.5"/>
+                            </svg>
+                        </div>
+                        <h3 class="font-inter font-semibold text-white">3D Interactive Experiences</h3>
+                    </div>
+                </div>
+            </div>
+            <!-- Back -->
+            <div class="flip-card-back bg-secondary-800 p-6 rounded-xl">
+                <h3 class="font-inter font-semibold text-white mb-4">3D Interactive Experiences</h3>
+                <p class="text-secondary-200 mb-4">Immersive interfaces using advanced WebGL and CSS technologies</p>
+                <p class="text-secondary-200">Projects focused on integrating 3D elements, interactive animations, and smooth transitions to create a unique user experience</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom CMS Card -->
+    <div class="flip-card">
+        <div class="flip-card-inner bg-secondary-800 rounded-xl shadow-lg">
+            <!-- Front -->
+            <div class="flip-card-front">
+                <img src="https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?q=80&w=1455&auto=format&fit=crop" alt="Custom CMS" class="w-full h-48 object-cover rounded-t-xl">
+                <div class="p-6">
+                    <div class="flex items-center mb-4">
+                        <div class="w-12 h-12 bg-secondary-500 rounded-lg flex items-center justify-center mr-4">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
+                            </svg>
+                        </div>
+                        <h3 class="font-inter font-semibold text-white">Custom CMS Solutions</h3>
+                    </div>
+                </div>
+            </div>
+            <!-- Back -->
+            <div class="flip-card-back bg-secondary-800 p-6 rounded-xl">
+                <h3 class="font-inter font-semibold text-white mb-4">Custom Content Management Systems</h3>
+                <p class="text-secondary-200 mb-4">Solutions that can be customized to the client's needs</p>
+                <p class="text-secondary-200">Websites based on WordPress or Headless CMS, with custom-designed control panels for easy content management and updates</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- E-commerce Card -->
+    <div class="flip-card">
+        <div class="flip-card-inner bg-secondary-800 rounded-xl shadow-lg">
+            <!-- Front -->
+            <div class="flip-card-front">
+                <img src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?q=80&w=1470&auto=format&fit=crop" alt="E-commerce Platform" class="w-full h-48 object-cover rounded-t-xl">
+                <div class="p-6">
+                    <div class="flex items-center mb-4">
+                        <div class="w-12 h-12 bg-success rounded-lg flex items-center justify-center mr-4">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+                            </svg>
+                        </div>
+                        <h3 class="font-inter font-semibold text-white">Smart E-commerce</h3>
+                    </div>
+                </div>
+            </div>
+            <!-- Back -->
+            <div class="flip-card-back bg-secondary-800 p-6 rounded-xl">
+                <h3 class="font-inter font-semibold text-white mb-4">Smart E-commerce Platforms</h3>
+                <p class="text-secondary-200 mb-4">Designs geared toward driving purchases and improving performance</p>
+                <p class="text-secondary-200">Projects involving payment gateway integration, order tracking, user experience enhancements, and integration with analytics and marketing tools</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.flip-card {
+    perspective: 1000px;
+    height: 400px;
+}
+
+.flip-card-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.8s;
+    transform-style: preserve-3d;
+}
+
+.flip-card:hover .flip-card-inner {
+    transform: rotateY(180deg);
+}
+
+.flip-card-front, .flip-card-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+}
+
+.flip-card-back {
+    transform: rotateY(180deg);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+</style>
+<script>
+function animateRecommendation(element) {
+    element.style.transform = "perspective(1000px) rotateX(10deg) rotateY(10deg) scale3d(1.1, 1.1, 1.1)";
+    element.style.transition = "transform 0.6s cubic-bezier(0.4, 0, 0.2, 1)";
+    
+    setTimeout(() => {
+        element.style.transform = "perspective(1000px) rotateX(0) rotateY(0) scale3d(1, 1, 1)";
+    }, 600);
+}
+</script>
+                <div class="text-center">
+                    <button class="btn-primary text-lg px-8 py-4 rounded-xl hover:scale-105 transition-all duration-300" onclick="window.location.href='mailto:ahmedbardad440@gmail.com'">
+                        Submit your own project
+                    </button>
+                </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Favorites Collection Section -->
+    <section class="section-padding bg-primary">
+        <div class="container-max">
+            <div class="flex items-center justify-between mb-8">
+                <div>
+                    <h2 class="font-inter font-bold text-3xl text-white mb-2">Your Favorites Collection</h2>
+                    <p class="text-secondary-200">Curate your personal gallery of inspiring projects</p>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button type="button" class="text-secondary-200 hover:text-accent transition-colors" aria-label="Share favorites" title="Share favorites">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.367 2.684 3 3 0 00-5.367-2.684z"/>
+                        </svg>
+                        <span class="sr-only">Share favorites</span>
+                    </button>
+                    <button type="button" class="text-secondary-200 hover:text-accent transition-colors" aria-label="Download favorites" title="Download favorites">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                        </svg>
+                        <span class="sr-only">Download favorites</span>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="bg-secondary-800 rounded-2xl p-8 text-center">
+                <svg class="w-16 h-16 text-secondary-500 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                </svg>
+                <h3 class="font-inter font-semibold text-xl text-white mb-2">Start Building Your Collection</h3>
+                <p class="text-secondary-200 mb-6 max-w-md mx-auto">
+                    If you need anything in the field of website development, click on the heart above each project and contact me via email.
+                </p>
+<button class="btn-primary" onclick="window.location.href='mailto:ahmedbardad440@gmail.com'">
+    Build your project
+</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-primary border-t border-secondary-800">
+        <div class="container-max section-padding">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+                <!-- Logo and Description -->
+                <div class="md:col-span-2">
+                    <div class="flex items-center mb-4">
+                        <svg class="w-10 h-10 text-accent mr-3" viewBox="0 0 40 40" fill="currentColor">
+                            <path d="M20 5 L35 15 L35 25 L20 35 L5 25 L5 15 Z" stroke="currentColor" stroke-width="2" fill="none"/>
+                            <circle cx="20" cy="20" r="5" fill="currentColor"/>
+                        </svg>
+                        <span class="font-inter font-bold text-2xl text-white">S.M.I.D</span>
+                    </div>
+                    <p class="text-secondary-200 max-w-md">
+                        Where imagination meets precision. Creating immersive experiences that transform concepts into captivating realities.
+                    </p>
+                </div>
+                
+                <!-- Quick Links -->
+                <div>
+                    <h4 class="font-inter font-semibold text-white mb-4">Explore</h4>
+                    <ul class="space-y-2">
+                        <li><a href="immersive_3d_homepage.html" class="text-secondary-200 hover:text-accent transition-colors">Home</a></li>
+                        <li><a href="animation_portfolio_galleries.html" class="text-secondary-200 hover:text-accent transition-colors">Portfolio</a></li>
+                    </ul>
+                </div>
+                
+                <!-- Contact Info -->
+                <div>
+                    <h4 class="font-inter font-semibold text-white mb-4">Connect</h4>
+                    <ul class="space-y-2">
+                        <li class="text-secondary-200"><a href="mailto:ahmedbardad440@gmail.com" class="text-secondary-200 hover:text-accent transition-colors">ahmedbardad440@gmail.com</a>
+                        </li>
+                        <li class="text-secondary-200">+1 ********</li>
+                        <li><a href="community_industry_resources.html" class="text-secondary-200 hover:text-accent transition-colors">Community</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-secondary-800 pt-8 flex flex-col md:flex-row justify-between items-center">
+                <p class="text-secondary-200 text-sm">© 2025 S.M.I.D. All Rights Reserved.</p>
+<div class="flex space-x-4 mt-4 md:mt-0">
+    <a href="https://x.com/B1A4hmed" target="_blank" rel="noopener noreferrer" class="text-secondary-200 hover:text-accent transition-colors" aria-label="Twitter">
+        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"/>
+        </svg>
+    </a>
+    <a href="https://www.instagram.com/sitesmadeindz?igsh=MTZ2ZHViMWVzdHRzbQ==" target="_blank" rel="noopener noreferrer" class="text-secondary-200 hover:text-accent transition-colors" aria-label="Instagram">
+        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12 0C8.74 0 8.333.015 7.053.072 5.775.132 4.905.333 4.14.63c-.789.306-1.459.717-2.126 1.384S.935 3.35.63 4.14C.333 4.905.131 5.775.072 7.053.012 8.333 0 8.74 0 12s.015 3.667.072 4.947c.06 1.277.261 2.148.558 2.913.306.788.717 1.459 1.384 2.126.667.666 1.336 1.079 2.126 1.384.766.296 1.636.499 2.913.558C8.333 23.988 8.74 24 12 24s3.667-.015 4.947-.072c1.277-.06 2.148-.262 2.913-.558.788-.306 1.459-.718 2.126-1.384.666-.667 1.079-1.335 1.384-2.126.296-.765.499-1.636.558-2.913.06-1.28.072-1.687.072-4.947s-.015-3.667-.072-4.947c-.06-1.277-.262-2.149-.558-2.913-.306-.789-.718-1.459-1.384-2.126C21.319 1.347 20.651.935 19.86.63c-.765-.297-1.636-.499-2.913-.558C15.667.012 15.26 0 12 0zm0 2.16c3.203 0 3.585.016 4.85.071 1.17.055 1.805.249 2.227.415.562.217.96.477 1.382.896.419.42.679.819.896 1.381.164.422.36 1.057.413 2.227.057 1.266.07 1.646.07 4.85s-.015 3.585-.074 4.85c-.061 1.17-.256 1.805-.421 2.227-.224.562-.479.96-.899 1.382-.419.419-.824.679-1.38.896-.42.164-1.065.36-2.235.413-1.274.057-1.649.07-4.859.07-3.211 0-3.586-.015-4.859-.074-1.171-.061-1.816-.256-2.236-.421-.569-.224-.96-.479-1.379-.899-.421-.419-.69-.824-.9-1.38-.165-.42-.359-1.065-.42-2.235-.045-1.26-.061-1.649-.061-4.844 0-3.196.016-3.586.061-4.861.061-1.17.255-1.814.42-2.234.21-.57.479-.96.9-1.381.419-.419.81-.689 1.379-.898.42-.166 1.051-.361 2.221-.421 1.275-.045 1.65-.06 4.859-.06l.045.03zm0 3.678c-3.405 0-6.162 2.76-6.162 6.162 0 3.405 2.76 6.162 6.162 6.162 3.405 0 6.162-2.76 6.162-6.162 0-3.405-2.76-6.162-6.162-6.162zM12 16c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4zm7.846-10.405c0 .795-.646 1.44-1.44 1.44-.795 0-1.44-.646-1.44-1.44 0-.794.646-1.439 1.44-1.439.793-.001 1.44.645 1.44 1.439z"/>
+        </svg>
+    </a>
+    <a href="https://www.linkedin.com/in/a-ahmed-66491637a" target="_blank" rel="noopener noreferrer" class="text-secondary-200 hover:text-accent transition-colors" aria-label="LinkedIn">
+        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
+        </svg>
+    </a>
+</div>
+                    </a>
+                </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript for Interactive Features -->
+    <script>
+        // Category Selection
+        function showCategory(category) {
+            // Remove active class from all category selectors
+            document.querySelectorAll('.category-selector').forEach(selector => {
+                selector.classList.remove('active');
+            });
+            
+            // Add active class to clicked category
+            event.currentTarget.classList.add('active');
+            
+            // Update portfolio grid based on category
+            updatePortfolioGrid(category);
+        }
+        
+        function updatePortfolioGrid(category) {
+            const categoryNames = {
+                'character': 'Character Animation',
+                'motion': 'Motion Graphics',
+                'architectural': 'Architectural Visualization',
+                'product': 'Product Demos',
+                'experimental': 'Experimental Art',
+                'all': 'All Categories'
+            };
+            
+            const projectCounts = {
+                'character': 24,
+                'motion': 18,
+                'architectural': 15,
+                'product': 21,
+                'experimental': 12,
+                'all': 90
+            };
+            
+            // Update header
+            const headerTitle = document.querySelector('.container-max h2');
+            const headerSubtitle = document.querySelector('.container-max p');
+            
+            if (headerTitle && headerSubtitle) {
+                headerTitle.textContent = categoryNames[category];
+                headerSubtitle.textContent = `${projectCounts[category]} projects • ${category === 'all' ? 'Complete portfolio overview' : getEnvironmentDescription(category)}`;
+            }
+        }
+        
+        function getEnvironmentDescription(category) {
+            const descriptions = {
+                'character': 'Virtual stage environment',
+                'motion': 'Dynamic abstract environment',
+                'architectural': 'Minimalist gallery space',
+                'product': 'Professional studio environment',
+                'experimental': 'Abstract dimensional void'
+            };
+            return descriptions[category] || '';
+        }
+        
+        // Filter Pills
+        document.querySelectorAll('.filter-pill').forEach(pill => {
+            pill.addEventListener('click', function() {
+                this.classList.toggle('active');
+            });
+        });
+        
+        // Favorites System
+        function toggleFavorite(element) {
+            element.classList.toggle('active');
+            
+            // Update heart icon
+            const svg = element.querySelector('svg');
+            if (element.classList.contains('active')) {
+                svg.setAttribute('fill', 'currentColor');
+                svg.removeAttribute('stroke');
+            } else {
+                svg.setAttribute('fill', 'none');
+                svg.setAttribute('stroke', 'currentColor');
+            }
+        }
+        
+        // Project Modal
+        function openProjectModal(projectId) {
+            // This would typically open a full-screen modal with project details
+            console.log('Opening project modal for:', projectId);
+            // For demo purposes, we'll just show an alert
+            alert(`Opening detailed view for project: ${projectId}`);
+        }
+        
+        // 3D Canvas Initialization for Category Environments
+        function init3DEnvironments() {
+            const canvases = ['character-canvas', 'motion-canvas', 'architectural-canvas', 'product-canvas', 'experimental-canvas'];
+            
+            canvases.forEach(canvasId => {
+                const canvas = document.getElementById(canvasId);
+                if (canvas && window.THREE) {
+                    initCategoryEnvironment(canvas, canvasId.split('-')[0]);
+                }
+            });
+        }
+        
+        function initCategoryEnvironment(canvas, category) {
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(75, canvas.offsetWidth / canvas.offsetHeight, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+            
+            renderer.setSize(canvas.offsetWidth, canvas.offsetHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            
+            // Create environment-specific geometry
+            createEnvironmentGeometry(scene, category);
+            
+            camera.position.z = 5;
+            
+            function animate() {
+                requestAnimationFrame(animate);
+                
+                // Rotate objects
+                scene.children.forEach(child => {
+                    if (child.rotation) {
+                        child.rotation.x += 0.005;
+                        child.rotation.y += 0.01;
+                    }
+                });
+                
+                renderer.render(scene, camera);
+            }
+            
+            animate();
+        }
+        
+        function createEnvironmentGeometry(scene, category) {
+            const materials = {
+                'character': new THREE.MeshBasicMaterial({ color: 0xFF6B9D, wireframe: true, transparent: true, opacity: 0.6 }),
+                'motion': new THREE.MeshBasicMaterial({ color: 0x7F6FB7, wireframe: true, transparent: true, opacity: 0.5 }),
+                'architectural': new THREE.MeshBasicMaterial({ color: 0x3F3393, wireframe: true, transparent: true, opacity: 0.4 }),
+                'product': new THREE.MeshBasicMaterial({ color: 0xFF6B9D, wireframe: true, transparent: true, opacity: 0.7 }),
+                'experimental': new THREE.MeshBasicMaterial({ color: 0x7F6FB7, wireframe: true, transparent: true, opacity: 0.8 })
+            };
+            
+            const geometries = {
+                'character': new THREE.SphereGeometry(1, 16, 16),
+                'motion': new THREE.BoxGeometry(1.5, 1.5, 1.5),
+                'architectural': new THREE.ConeGeometry(1, 2, 8),
+                'product': new THREE.OctahedronGeometry(1),
+                'experimental': new THREE.TetrahedronGeometry(1.2)
+            };
+            
+            const geometry = geometries[category] || new THREE.BoxGeometry(1, 1, 1);
+            const material = materials[category] || materials['character'];
+            
+            for (let i = 0; i < 3; i++) {
+                const mesh = new THREE.Mesh(geometry, material);
+                mesh.position.x = (Math.random() - 0.5) * 4;
+                mesh.position.y = (Math.random() - 0.5) * 2;
+                mesh.position.z = (Math.random() - 0.5) * 2;
+                scene.add(mesh);
+            }
+        }
+        
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            init3DEnvironments();
+        });
+        
+        // Responsive handling
+        window.addEventListener('resize', function() {
+            // Reinitialize 3D environments on resize
+            setTimeout(init3DEnvironments, 100);
+        });
+    </script>
+<script id="dhws-dataInjector" src="../public/dhws-data-injector.js"></script>
+</body>
+</html>
